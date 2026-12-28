@@ -5,38 +5,59 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard | Crown Up AI</title>
 <link rel="stylesheet" href="styles.css">
+<style>
+/* Dashboard fixes on top of styles.css */
+body,.login-box{color:var(--white)}
+.login-box{width:min(100%,640px)}
+.login-box>div{width:100%;min-width:0}
+h1{text-align:center;margin:20px 0 8px}
+p{margin:10px 0}
+select{width:100%;margin-top:4px;padding:11px;border-radius:10px;border:1px solid var(--glass-border);background:#15102a;color:var(--white)}
+button{margin:8px 0 28px}
+#output{overflow-wrap:anywhere}
+#output h3{margin:20px 0 8px;color:var(--primary-light)}
+ol{padding-left:24px}
+li{margin:8px 0;line-height:1.5}
+select:focus-visible{outline:2px solid var(--primary-light);outline-offset:2px}
+</style>
 </head>
 <body>
 <main>
+<section>
+<div class="login-box">
+<div>
 <header>
   <strong>CROWN UP AI</strong>
   <button id="logoutButton">Log Out</button>
 </header>
 
 <h1>Welcome back, <span id="userName">Member</span>.</h1>
-<p>Email: <span id="userEmail">Loading...</span></p>
-<p id="stats"></p>
+<p class="description">Email: <span id="userEmail">Loading...</span></p>
+<p class="description" id="stats"></p>
 
 <h2>Workout AI</h2>
-<p><label>Goal <select id="goal"></select></label></p>
-<p><label>Level <select id="level"></select></label></p>
-<p><label>Equipment <select id="equip"></select></label></p>
-<p><label>Focus <select id="focus"></select></label></p>
-<p><label>Minutes <select id="time"></select></label></p>
+<p class="description"><label>Goal <select id="goal"></select></label></p>
+<p class="description"><label>Level <select id="level"></select></label></p>
+<p class="description"><label>Equipment <select id="equip"></select></label></p>
+<p class="description"><label>Focus <select id="focus"></select></label></p>
+<p class="description"><label>Minutes <select id="time"></select></label></p>
 <button id="makeWorkout">Make workout</button>
 
 <h2>Builds and routines</h2>
-<p><label>Build <select id="build"></select></label></p>
-<p>Uses your level, equipment and minutes from above.</p>
+<p class="description"><label>Build <select id="build"></select></label></p>
+<p class="description">Uses your level, equipment and minutes from above.</p>
 <button id="makeRoutine">Make weekly routine</button>
 
 <h2>Skills</h2>
-<p><label>Skill <select id="skill"></select></label></p>
+<p class="description"><label>Skill <select id="skill"></select></label></p>
 <button id="showSkill">Show skill path</button>
 
 <h2>Your plan</h2>
 <div id="output" aria-live="polite">Pick your options, then press a button.</div>
-<p><small>General fitness guidance, not medical advice. Stop if you feel pain, dizziness or chest discomfort. Use a spotter or safety pins for heavy lifts.</small></p>
+<p class="description"><small>General fitness guidance, not medical advice. Stop if you feel pain, dizziness or chest discomfort. Use a spotter or safety pins for heavy lifts.</small></p>
+</div>
+</div>
+</section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
