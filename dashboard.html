@@ -1,172 +1,221 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#080611">
-
-    <title>Dashboard | Crown Up AI</title>
-
-    <link rel="stylesheet" href="styles.css">
-
-    <style>
-        body {
-            background:
-                radial-gradient(circle at top right, #29134f, transparent 45%),
-                #080611;
-            color: white;
-            min-height: 100vh;
-        }
-
-        .dashboard {
-            width: min(1100px, 92%);
-            margin: auto;
-            padding: 35px 0;
-        }
-
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 65px;
-        }
-
-        .logo {
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: #a78bfa;
-        }
-
-        .logout {
-            width: auto;
-            padding: 0 25px;
-            background: #8b5cf6;
-            color: white;
-        }
-
-        .welcome {
-            margin-bottom: 35px;
-        }
-
-        .welcome h1 {
-            font-size: clamp(2rem, 6vw, 3.5rem);
-            margin-bottom: 10px;
-        }
-
-        .welcome h1 span {
-            color: #a78bfa;
-        }
-
-        .welcome p {
-            color: #aaa;
-        }
-
-        .dashboard-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 20px;
-        }
-
-        .card {
-            padding: 28px;
-            border: 1px solid rgba(255,255,255,.12);
-            border-radius: 18px;
-            background: rgba(255,255,255,.05);
-            backdrop-filter: blur(15px);
-            transition: .3s ease;
-        }
-
-        .card:hover {
-            transform: translateY(-5px);
-            border-color: #8b5cf6;
-        }
-
-        .card h2 {
-            font-size: 1.2rem;
-            text-align: left;
-            margin-bottom: 12px;
-        }
-
-        .card p {
-            color: #aaa;
-            line-height: 1.6;
-            font-size: .9rem;
-        }
-
-        .account {
-            margin-top: 25px;
-            padding: 22px;
-            border-radius: 15px;
-            background: rgba(139,92,246,.12);
-            border: 1px solid rgba(139,92,246,.3);
-            overflow-wrap: anywhere;
-        }
-
-        .account p {
-            color: #aaa;
-            margin-top: 8px;
-        }
-
-        @media(max-width: 500px) {
-            header {
-                margin-bottom: 45px;
-            }
-
-            .dashboard {
-                padding-top: 25px;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | Crown Up AI</title>
+<link rel="stylesheet" href="styles.css">
 </head>
-
 <body>
+<main>
+<header>
+  <strong>CROWN UP AI</strong>
+  <button id="logoutButton">Log Out</button>
+</header>
 
-    <main class="dashboard">
+<h1>Welcome back, <span id="userName">Member</span>.</h1>
+<p>Email: <span id="userEmail">Loading...</span></p>
+<p id="stats"></p>
 
-        <header>
-            <div class="logo">CROWN UP AI</div>
+<h2>Workout AI</h2>
+<p><label>Goal <select id="goal"></select></label></p>
+<p><label>Level <select id="level"></select></label></p>
+<p><label>Equipment <select id="equip"></select></label></p>
+<p><label>Focus <select id="focus"></select></label></p>
+<p><label>Minutes <select id="time"></select></label></p>
+<button id="makeWorkout">Make workout</button>
 
-            <button class="logout" id="logoutButton">
-                Log Out
-            </button>
-        </header>
+<h2>Builds and routines</h2>
+<p><label>Build <select id="build"></select></label></p>
+<p>Uses your level, equipment and minutes from above.</p>
+<button id="makeRoutine">Make weekly routine</button>
 
-        <section class="welcome">
-            <h1>Welcome back, <span id="userName">Member</span>.</h1>
-            <p>Your Crown Up AI dashboard is ready.</p>
-        </section>
+<h2>Skills</h2>
+<p><label>Skill <select id="skill"></select></label></p>
+<button id="showSkill">Show skill path</button>
 
-        <section class="dashboard-grid">
+<h2>Your plan</h2>
+<div id="output" aria-live="polite">Pick your options, then press a button.</div>
+<p><small>General fitness guidance, not medical advice. Stop if you feel pain, dizziness or chest discomfort. Use a spotter or safety pins for heavy lifts.</small></p>
+</main>
 
-            <article class="card">
-                <h2>Personal Dashboard</h2>
-                <p>Your personal Crown Up AI workspace.</p>
-            </article>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="script.js"></script>
+<script>
+(() => {
+// Exercises: name|level. Add *x for moves that should not get tempo variations.
+// Groups are muscle_equipment.
+const DB = {
+chest_bw:"Knee Push-Up|1,Push-Up|1,Incline Push-Up|1,Wide Push-Up|1,Decline Push-Up|2,Archer Push-Up|3",
+chest_db:"Dumbbell Bench Press|1,Incline Dumbbell Press|1,Dumbbell Floor Press|1,Dumbbell Fly|2",
+chest_gym:"Barbell Bench Press|2,Incline Barbell Press|2,Machine Chest Press|1,Cable Fly|1,Pec Deck|1",
+chest_band:"Band Chest Press|1,Band Fly|1",
+back_bw:"Superman Pull|1,Reverse Snow Angel|1,Prone Y Raise|1,Floor Elbow Row|2",
+back_bar:"Scapular Pull-Up|1,Negative Pull-Up|2*x,Pull-Up|2,Chin-Up|2,Wide Pull-Up|3",
+back_db:"One-Arm Dumbbell Row|1,Chest-Supported Row|1,Dumbbell Pullover|2,Renegade Row|3",
+back_gym:"Lat Pulldown|1,Seated Cable Row|1,Barbell Row|2,T-Bar Row|2,Straight-Arm Pulldown|1",
+back_band:"Band Row|1,Band Pulldown|1,Band Pull-Apart|1",
+back_kb:"Kettlebell Row|1,Kettlebell Gorilla Row|2",
+shoulders_bw:"Pike Push-Up|2,Wall Walk|2*x,Prone T Raise|1",
+shoulders_db:"Dumbbell Shoulder Press|1,Lateral Raise|1,Arnold Press|2,Rear Delt Fly|1,Front Raise|1",
+shoulders_gym:"Overhead Barbell Press|2,Machine Shoulder Press|1,Cable Lateral Raise|1,Face Pull|1",
+shoulders_band:"Band Overhead Press|1,Band Lateral Raise|1",
+shoulders_kb:"Kettlebell Press|2,Kettlebell Halo|1",
+biceps_bw:"Self-Resisted Towel Curl|1",
+biceps_db:"Dumbbell Curl|1,Hammer Curl|1,Incline Curl|2,Concentration Curl|1",
+biceps_gym:"Barbell Curl|1,Cable Curl|1,Preacher Curl|1",
+biceps_band:"Band Curl|1,Band Hammer Curl|1",
+triceps_bw:"Diamond Push-Up|2,Close-Grip Push-Up|1,Bodyweight Triceps Extension|3",
+triceps_db:"Overhead Triceps Extension|1,Dumbbell Skull Crusher|2,Triceps Kickback|1",
+triceps_gym:"Rope Pushdown|1,Close-Grip Bench Press|2,Assisted Dip|1",
+triceps_band:"Band Pushdown|1",
+quads_bw:"Bodyweight Squat|1,Split Squat|1,Reverse Lunge|1,Walking Lunge|1,Step-Up|1,Cossack Squat|2,Shrimp Squat|3",
+quads_db:"Goblet Squat|1,Dumbbell Lunge|1,Bulgarian Split Squat|2",
+quads_gym:"Back Squat|2,Front Squat|3,Leg Press|1,Hack Squat|2,Leg Extension|1",
+quads_band:"Band Squat|1",
+quads_kb:"Kettlebell Front Squat|2",
+hams_bw:"Single-Leg Hip Hinge|1,Sliding Leg Curl|2,Nordic Curl Negative|3*x",
+hams_db:"Dumbbell Romanian Deadlift|1,Single-Leg Romanian Deadlift|2",
+hams_gym:"Romanian Deadlift|2,Deadlift|2,Lying Leg Curl|1,Seated Leg Curl|1",
+hams_band:"Band Good Morning|1,Band Leg Curl|1",
+hams_kb:"Kettlebell Swing|2*x,Kettlebell Deadlift|1",
+glutes_bw:"Glute Bridge|1,Single-Leg Glute Bridge|2,Frog Pump|1,Curtsy Lunge|1",
+glutes_db:"Dumbbell Hip Thrust|1,Dumbbell Sumo Squat|1",
+glutes_gym:"Barbell Hip Thrust|2,Cable Kickback|1",
+glutes_band:"Band Lateral Walk|1*x",
+calves_bw:"Calf Raise|1,Single-Leg Calf Raise|2",
+calves_db:"Dumbbell Calf Raise|1",
+calves_gym:"Seated Calf Raise|1,Standing Calf Machine|1",
+core_bw:"Dead Bug|1,Bird Dog|1,Plank|1*x,Side Plank|1*x,Crunch|1,Reverse Crunch|1,Hollow Hold|2*x,V-Up|2",
+core_bar:"Hanging Knee Raise|2,Hanging Leg Raise|3",
+core_gym:"Cable Crunch|1,Pallof Press|1,Ab Wheel Rollout|3",
+core_db:"Russian Twist|1,Suitcase Carry|1*x",
+cardio_bw:"March in Place|1*x,Jumping Jack|1*x,High Knees|1*x,Mountain Climber|1*x,Skater Hop|2*x,Burpee|2*x,Squat Jump|2*x,Tuck Jump|3*x",
+cardio_gym:"Rowing Machine|1*x,Stationary Bike|1*x,Treadmill Intervals|1*x",
+cardio_kb:"Kettlebell Clean|3*x,Kettlebell Snatch|3*x"
+};
+const STYLES=[["",1],["Tempo ",1],["Paused ",2],["1.5-Rep ",2],["Slow-Eccentric ",2]];
+const EX=[];
+for(const [group,list] of Object.entries(DB)){
+  const [muscle,gear]=group.split("_");
+  for(const item of list.split(",")){
+    const [base,code]=item.split("|");
+    const fixed=code.endsWith("x"), lvl=parseInt(code);
+    (fixed?[STYLES[0]]:STYLES).forEach(([prefix,min])=>
+      EX.push({base,name:prefix+base,muscle,gear,lvl:Math.max(lvl,min)}));
+  }
+}
+// sets, reps, heavy rest, light rest
+const GOALS={"Build muscle":[3,"8-12",90,60],"Get stronger":[4,"3-6",180,90],"Lose fat":[3,"10-15",45,30],
+"Endurance":[3,"15-20",45,30],"Athletic":[3,"6-10",90,60],"General fitness":[3,"8-12",75,60]};
+const LEVELS={Beginner:1,Intermediate:2,Advanced:3};
+const EQUIP={"Bodyweight only":["bw"],"Pull-up bar":["bw","bar"],"Resistance bands":["bw","band"],
+"Dumbbells":["bw","db"],"Kettlebells":["bw","kb"],"Full gym":["bw","bar","band","db","kb","gym"]};
+const FOCUS={"Full body":"quads,chest,back,hams,shoulders,core,glutes,biceps,triceps",
+"Upper body":"chest,back,shoulders,back,chest,biceps,triceps",
+"Lower body":"quads,hams,glutes,quads,calves,core",
+"Push":"chest,shoulders,chest,triceps,shoulders,triceps",
+"Pull":"back,back,biceps,back,core,biceps",
+"Legs and glutes":"glutes,quads,hams,glutes,quads,calves",
+"Chest and back":"chest,back,chest,back,chest,back",
+"Arms and shoulders":"shoulders,biceps,triceps,shoulders,biceps,triceps",
+"Core":"core,core,core,core,core,core",
+"Conditioning":"cardio,quads,cardio,core,cardio,glutes"};
+// goal and weekly focuses
+const F="Full body",U="Upper body",L="Lower body",P="Push",Q="Pull",G="Legs and glutes",C="Core",H="Conditioning";
+const BUILDS={"Starter":["General fitness",[F,F,F]],"Mass":["Build muscle",[P,Q,G,U,L]],
+"Aesthetic V-taper":["Build muscle",[U,L,"Chest and back","Arms and shoulders"]],
+"Strength":["Get stronger",[L,U,L,U]],"Powerbuilder":["Get stronger",[L,U,P,Q,G]],
+"Lean":["Lose fat",[F,H,F,H]],"Glute focus":["Build muscle",[G,U,G,F]],
+"Athlete":["Athletic",[L,U,H,F]],"Endurance":["Endurance",[F,H,F,H]],
+"Calisthenics":["General fitness",[P,Q,G,C]],"Arm builder":["Build muscle",["Arms and shoulders",L,U,"Arms and shoulders"]],
+"Busy week":["General fitness",[F,F]]};
+// each step: move and target to reach before moving on
+const SKILLS={
+"Push-up":"Wall push-up 3x15,Incline push-up 3x12,Knee push-up 3x12,Full push-up 3x10,Decline push-up 3x12",
+"Pull-up":"Dead hang 3x30s,Scapular pull 3x8,Band-assisted pull-up 3x6,5s negative 3x5,Strict pull-up 3x5",
+"Muscle-up":"Strict pull-up 3x10,Chest-to-bar pull-up 3x5,Straight bar dip 3x8,Band muscle-up 3x3,Strict muscle-up 3x1",
+"Dip":"Support hold 3x20s,Bench dip 3x10,Negative dip 3x5,Parallel bar dip 3x8,Weighted dip 3x6",
+"Handstand":"Pike hold 3x30s,Wall walk 3x3,Chest-to-wall hold 3x30s,Heel pulls 3x5,Freestanding 5x10s",
+"Handstand push-up":"Pike push-up 3x10,Elevated pike push-up 3x8,Wall negative 3x4,Wall handstand push-up 3x5,Deficit version 3x3",
+"Pistol squat":"Split squat 3x12,Box pistol 3x6,Assisted pistol 3x6,Negative pistol 3x5,Full pistol 3x5",
+"L-sit":"Support hold 3x20s,Foot-assisted L-sit 3x20s,Tuck sit 3x15s,One-leg L-sit 3x10s,Full L-sit 3x15s",
+"Front lever":"Hollow hold 3x30s,Tuck lever 4x10s,Advanced tuck 4x10s,Straddle lever 4x6s,Full lever 4x5s",
+"Back lever":"German hang 3x10s,Skin the cat 3x3,Tuck back lever 4x10s,Straddle back lever 4x6s,Full back lever 4x5s",
+"Planche":"Planche lean 4x20s,Frog stand 3x20s,Tuck planche 5x10s,Advanced tuck 5x8s,Straddle planche 5x5s",
+"Human flag":"Side plank 3x45s,Vertical flag hold 4x8s,Tuck flag 4x6s,Straddle flag 4x4s,Full flag 4x3s",
+"Nordic curl":"Glute bridge 3x15,Sliding leg curl 3x8,Band Nordic 3x5,Nordic negative 3x4,Full Nordic 3x3",
+"One-arm push-up":"Push-up 3x20,Archer push-up 3x8,Incline one-arm 3x5,One-arm negative 3x3,One-arm push-up 3x3"
+};
 
-            <article class="card">
-                <h2>My Profile</h2>
-                <p>Manage your account and personal information.</p>
-            </article>
+const $=id=>document.getElementById(id);
+const fill=(id,list,pick)=>{list.forEach(v=>$(id).add(new Option(v,v)));if(pick)$(id).value=pick};
+fill("goal",Object.keys(GOALS));fill("level",Object.keys(LEVELS));
+fill("equip",Object.keys(EQUIP),"Full gym");fill("focus",Object.keys(FOCUS));
+fill("time",[20,30,45,60,75],45);fill("build",Object.keys(BUILDS));fill("skill",Object.keys(SKILLS));
+const setups=[GOALS,LEVELS,EQUIP,FOCUS].reduce((n,o)=>n*Object.keys(o).length,5);
+$("stats").textContent=`${EX.length} exercise variations, ${setups.toLocaleString()} workout setups, ${Object.keys(BUILDS).length} builds, ${Object.keys(SKILLS).length} skill paths.`;
 
-            <article class="card">
-                <h2>AI Assistant</h2>
-                <p>Your AI tools and features will appear here.</p>
-            </article>
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
 
-        </section>
+function workout(goal,focus){
+  const level=LEVELS[$("level").value], gear=EQUIP[$("equip").value];
+  const [baseSets,reps,heavy,light]=GOALS[goal];
+  const sets=level===1?Math.max(2,baseSets-1):baseSets;
+  const budget=(Number($("time").value)-8)*60; // 8 minutes for warm-up
+  const slots=FOCUS[focus].split(","), used=new Set(), rows=[];
+  let spent=0;
+  for(let i=0;i<10;i++){
+    const muscle=slots[i%slots.length];
+    let pool=EX.filter(e=>e.muscle===muscle&&e.lvl<=level&&gear.includes(e.gear)&&!used.has(e.base));
+    // Rule: prefer the chosen equipment over bodyweight
+    const own=pool.filter(e=>e.gear!=="bw");
+    if(own.length&&Math.random()<0.8)pool=own;
+    if(!pool.length)continue;
+    // Pick a movement first, then a style, so every movement gets a fair chance
+    const base=shuffle([...new Set(pool.map(e=>e.base))])[0];
+    const e=shuffle(pool.filter(x=>x.base===base))[0];
+    const rest=i<2?heavy:light;
+    const cost=sets*(45+rest);
+    if(rows.length>=2&&spent+cost>budget)break;
+    used.add(e.base);spent+=cost;
+    const timed=muscle==="cardio"||/Plank|Hold|Carry/.test(e.base);
+    rows.push(`${e.name}: ${sets} sets x ${timed?"30-40 seconds":reps+" reps"}, rest ${rest}s`);
+  }
+  return rows;
+}
 
-        <section class="account">
-            <strong>Account Information</strong>
-            <p>Email: <span id="userEmail">Loading...</span></p>
-        </section>
+function add(tag,text,parent=$("output")){
+  const el=document.createElement(tag);el.textContent=text;parent.appendChild(el);return el;
+}
+function show(title,rows){
+  add("h3",title);const ol=add("ol","");rows.forEach(r=>add("li",r,ol));
+}
+const warmup="Warm-up: 5 minutes easy cardio, then 1-2 light sets of your first exercise.";
+const progress="Progression: leave 1-3 reps in reserve. When all sets hit the top of the range with good form, make it slightly harder.";
 
-    </main>
-
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="script.js"></script>
-
+$("makeWorkout").onclick=()=>{
+  $("output").textContent="";
+  add("p",warmup);
+  show(`${$("focus").value}: ${$("goal").value}`,workout($("goal").value,$("focus").value));
+  add("p",progress);
+};
+$("makeRoutine").onclick=()=>{
+  const [goal,days]=BUILDS[$("build").value];
+  // Rule: beginners train at most 3 days
+  const week=$("level").value==="Beginner"?days.slice(0,3):days;
+  $("output").textContent="";
+  add("p",warmup);
+  week.forEach((focus,i)=>show(`Day ${i+1}: ${focus}`,workout(goal,focus)));
+  add("p","Spread training days across the week and keep at least 1 full rest day.");
+  add("p",progress);
+};
+$("showSkill").onclick=()=>{
+  $("output").textContent="";
+  show(`${$("skill").value} path`,SKILLS[$("skill").value].split(","));
+  add("p","Start at the first step you cannot yet complete. Practice 2-3 times a week and move on once you hit the target with clean form.");
+};
+})();
+</script>
 </body>
 </html>
