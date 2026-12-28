@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080611">
+
+    <title>Dashboard | Crown Up AI</title>
+
+    <link rel="stylesheet" href="styles.css">
+
+    <style>
+        body {
+            background:
+                radial-gradient(circle at top right, #29134f, transparent 45%),
+                #080611;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .dashboard {
+            width: min(1100px, 92%);
+            margin: auto;
+            padding: 35px 0;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 65px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #a78bfa;
+        }
+
+        .logout {
+            width: auto;
+            padding: 0 25px;
+            background: #8b5cf6;
+            color: white;
+        }
+
+        .welcome {
+            margin-bottom: 35px;
+        }
+
+        .welcome h1 {
+            font-size: clamp(2rem, 6vw, 3.5rem);
+            margin-bottom: 10px;
+        }
+
+        .welcome h1 span {
+            color: #a78bfa;
+        }
+
+        .welcome p {
+            color: #aaa;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            padding: 28px;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 18px;
+            background: rgba(255,255,255,.05);
+            backdrop-filter: blur(15px);
+            transition: .3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: #8b5cf6;
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            text-align: left;
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            color: #aaa;
+            line-height: 1.6;
+            font-size: .9rem;
+        }
+
+        .account {
+            margin-top: 25px;
+            padding: 22px;
+            border-radius: 15px;
+            background: rgba(139,92,246,.12);
+            border: 1px solid rgba(139,92,246,.3);
+            overflow-wrap: anywhere;
+        }
+
+        .account p {
+            color: #aaa;
+            margin-top: 8px;
+        }
+
+        @media(max-width: 500px) {
+            header {
+                margin-bottom: 45px;
+            }
+
+            .dashboard {
+                padding-top: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="dashboard">
+
+        <header>
+            <div class="logo">CROWN UP AI</div>
+
+            <button class="logout" id="logoutButton">
+                Log Out
+            </button>
+        </header>
+
+        <section class="welcome">
+            <h1>Welcome back, <span id="userName">Member</span>.</h1>
+            <p>Your Crown Up AI dashboard is ready.</p>
+        </section>
+
+        <section class="dashboard-grid">
+
+            <article class="card">
+                <h2>Personal Dashboard</h2>
+                <p>Your personal Crown Up AI workspace.</p>
+            </article>
+
+            <article class="card">
+                <h2>My Profile</h2>
+                <p>Manage your account and personal information.</p>
+            </article>
+
+            <article class="card">
+                <h2>AI Assistant</h2>
+                <p>Your AI tools and features will appear here.</p>
+            </article>
+
+        </section>
+
+        <section class="account">
+            <strong>Account Information</strong>
+            <p>Email: <span id="userEmail">Loading...</span></p>
+        </section>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>
